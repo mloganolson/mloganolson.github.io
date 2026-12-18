@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logan Olson — LoganPedia</title>
+    <!-- Tailwind CSS for responsive layout utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Classic Wikipedia Color Palette & Typography */
+        :root {
+            --wiki-bg: #ffffff;
+            --wiki-text: #202122;
+            --wiki-link: #0645ad;
+            --wiki-link-visited: #0b0080;
+            --wiki-link-hover: #0645ad;
+            --wiki-border: #a2a9b1;
+            --wiki-border-light: #c8ccd1;
+            --wiki-shading: #f8f9fa;
+            --wiki-shading-alt: #eaecf0;
+            --wiki-serif: 'Linux Libertine', 'Georgia', 'Times', serif;
+            --wiki-sans: 'Helvetica Neue', 'Arial', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--wiki-bg);
+            color: var(--wiki-text);
+            font-family: var(--wiki-sans);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Signature Wikipedia Links */
+        a {
+            color: var(--wiki-link);
+            text-decoration: none;
+        }
+        a:visited {
+            color: var(--wiki-link-visited);
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Serif Headings with classic bottom borders */
+        h1.wiki-title {
+            font-family: var(--wiki-serif);
+            font-size: 1.9em;
+            font-weight: normal;
+            border-bottom: 1px solid var(--wiki-border);
+            padding-bottom: 0.17em;
+            margin-bottom: 0.25em;
+            line-height: 1.3;
+        }
+
+        h2.wiki-heading {
+            font-family: var(--wiki-serif);
+            font-size: 1.5em;
+            font-weight: normal;
+            border-bottom: 1px solid var(--wiki-border);
+            padding-bottom: 0.1em;
+            margin-top: 1.4em;
+            margin-bottom: 0.5em;
+            line-height: 1.3;
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+
+        h3.wiki-subheading {
+            font-family: var(--wiki-sans);
+            font-size: 1.15em;
+            font-weight: bold;
+            margin-top: 1.1em;
+            margin-bottom: 0.4em;
+            display: flex;
+            align-items: baseline;
+            gap: 0.4rem;
+        }
+
+        .edit-bracket {
+            font-family: var(--wiki-sans);
+            font-size: 0.78rem;
+            font-weight: normal;
+            color: #54595d;
+        }
+        .edit-bracket a {
+            color: var(--wiki-link);
+        }
+
+        /* Wikipedia Navigation Tabs */
+        .wiki-tab {
+            display: inline-block;
+            padding: 0.45rem 0.65rem 0.35rem;
+            font-size: 0.85rem;
+            border-bottom: 2px solid transparent;
+            color: var(--wiki-link);
+            white-space: nowrap;
+        }
+        .wiki-tab:hover {
+            border-bottom-color: var(--wiki-border);
+            text-decoration: none;
+        }
+        .wiki-tab.active {
+            color: var(--wiki-text);
+            border-bottom: 2px solid var(--wiki-text);
+            font-weight: 500;
+        }
+
+        /* Infobox (Right-floated on desktop, stacked on mobile) */
+        .infobox {
+            border: 1px solid var(--wiki-border);
+            background-color: var(--wiki-shading);
+            font-size: 88%;
+            line-height: 1.45;
+            margin: 0 0 1rem 1.5rem;
+            padding: 0.3rem;
+            float: right;
+            clear: right;
+            width: 280px;
+            max-width: 100%;
+        }
+
+        .infobox-title {
+            font-size: 120%;
+            font-weight: bold;
+            text-align: center;
+            background-color: var(--wiki-shading-alt);
+            padding: 0.35rem 0.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .infobox table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .infobox th {
+            text-align: left;
+            vertical-align: top;
+            padding: 0.3rem 0.45rem;
+            width: 38%;
+            font-weight: bold;
+            color: var(--wiki-text);
+        }
+
+        .infobox td {
+            vertical-align: top;
+            padding: 0.3rem 0.45rem;
+        }
+
+        .infobox tr + tr th,
+        .infobox tr + tr td {
+            border-top: 1px solid #e2e4e6;
+        }
+
+        /* Table of Contents Box */
+        .toc {
+            border: 1px solid var(--wiki-border);
+            background-color: var(--wiki-shading);
+            padding: 0.65rem 1rem;
+            display: inline-block;
+            min-width: 240px;
+            max-width: 100%;
+            margin: 0.75rem 0 1.25rem 0;
+            font-size: 95%;
+        }
+
+        .toc-title {
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 0.35rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toc-toggle-btn {
+            font-size: 0.8em;
+            font-weight: normal;
+            color: var(--wiki-link);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        .toc-toggle-btn:hover {
+            text-decoration: underline;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .toc ul ul {
+            padding-left: 1.4rem;
+            margin-top: 0.15rem;
+        }
+
+        .toc li {
+            margin: 0.2rem 0;
+        }
+
+        .tocnumber {
+            color: var(--wiki-text);
+            margin-right: 0.3rem;
+        }
+
+        /* Wikipedia Thumbnail Box (for project chart screenshots) */
+        .thumb {
+            float: right;
+            clear: right;
+            margin: 0.3rem 0 1rem 1.25rem;
+            border: 1px solid var(--wiki-border-light);
+            background-color: var(--wiki-shading);
+            padding: 4px;
+            width: 250px;
+            max-width: 100%;
+        }
+
+        .thumb-inner {
+            background-color: #ffffff;
+            border: 1px solid var(--wiki-border-light);
+            overflow: hidden;
+        }
+
+        .thumb-caption {
+            font-size: 85%;
+            line-height: 1.35;
+            padding: 0.35rem 0.25rem 0.15rem;
+            color: var(--wiki-text);
+        }
+
+        /* Subtle Placeholder Paragraph Box */
+        .placeholder-box {
+            border: 1px dashed var(--wiki-border);
+            background-color: #fcfcfd;
+            padding: 0.65rem 0.9rem;
+            color: #4a4e52;
+            font-style: italic;
+            margin: 0.5rem 0 0.85rem;
+            border-radius: 2px;
+        }
+
+        /* Wikitable for Technical Skills */
+        table.wikitable {
+            background-color: var(--wiki-shading);
+            color: var(--wiki-text);
+            margin: 0.75rem 0 1.25rem;
+            border: 1px solid var(--wiki-border);
+            border-collapse: collapse;
+            width: 100%;
+            max-width: 680px;
+            font-size: 95%;
+        }
+
+        table.wikitable th {
+            background-color: var(--wiki-shading-alt);
+            text-align: left;
+            border: 1px solid var(--wiki-border);
+            padding: 0.45rem 0.65rem;
+            font-weight: bold;
+        }
+
+        table.wikitable td {
+            border: 1px solid var(--wiki-border);
+            padding: 0.45rem 0.65rem;
+            vertical-align: top;
+            background-color: #ffffff;
+        }
+
+        /* Superscript citations */
+        sup.reference {
+            font-size: 0.75em;
+            line-height: 0;
+            vertical-align: super;
+        }
+
+        /* Highlight target reference when clicked */
+        .references li:target {
+            background-color: #eef4ff;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+
+        /* Clearfix helper for floated sections */
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+
+        /* Responsive adjustments for mobile screens */
+        @media (max-width: 768px) {
+            .infobox,
+            .thumb {
+                float: none;
+                width: 100%;
+                margin: 0.75rem 0 1.25rem 0;
+            }
+            .toc {
+                display: block;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white text-[#202122]">
+
+    <!-- Subtle Top Wikipedia-Style Header Bar -->
+    <header class="border-b border-[#a2a9b1] bg-[#f8f9fa]">
+        <div class="max-w-[1060px] mx-auto px-4 sm:px-6 pt-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Monochrome Logo / Brand -->
+            <a href="#" class="flex items-center gap-2.5 no-underline hover:no-underline text-[#202122]" style="color:#202122;">
+                <!-- Minimalist monochrome globe/data-node SVG logo -->
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="18" cy="18" r="16" stroke="#202122" stroke-width="1.5" fill="#ffffff"/>
+                    <ellipse cx="18" cy="18" rx="8" ry="16" stroke="#54595d" stroke-width="1"/>
+                    <line x1="2" y1="18" x2="34" y2="18" stroke="#54595d" stroke-width="1"/>
+                    <line x1="5" y1="10" x2="31" y2="10" stroke="#a2a9b1" stroke-width="0.9"/>
+                    <line x1="5" y1="26" x2="31" y2="26" stroke="#a2a9b1" stroke-width="0.9"/>
+                    <text x="18" y="22.5" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#202122">L</text>
+                </svg>
+                <div class="leading-tight">
+                    <div class="text-lg tracking-wide" style="font-family: 'Linux Libertine', Georgia, Times, serif;">LoganPedia</div>
+                    <div class="text-[11px] text-[#54595d]">The Personal Portfolio</div>
+                </div>
+            </a>
+
+            <!-- Subtle right utility note -->
+            <div class="text-xs text-[#54595d] flex items-center gap-3">
+                <span>Rexburg, Idaho</span>
+                <span>•</span>
+                <a href="mailto:mloganolson@gmail.com">Contact</a>
+            </div>
+        </div>
+
+        <!-- Wikipedia-Style Namespace & Action Tabs -->
+        <nav class="max-w-[1060px] mx-auto px-4 sm:px-6 mt-2 flex flex-wrap items-end justify-between border-t border-transparent" aria-label="Page navigation">
+            <div class="flex items-center gap-1">
+                <a href="#top" class="wiki-tab active">Article</a>
+                <a href="#references" class="wiki-tab">Talk</a>
+            </div>
+            <div class="flex items-center gap-1">
+                <a href="#top" class="wiki-tab active">Read</a>
+                <a href="#projects" class="wiki-tab">View source</a>
+                <!-- Placeholder: Replace '#' with your GitHub profile URL -->
+                <a href="#" class="wiki-tab" title="Replace with your GitHub URL">GitHub</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Article Container -->
+    <main id="top" class="max-w-[1060px] mx-auto px-4 sm:px-6 py-5 clearfix">
+
+        <!-- Main Page Title -->
+        <h1 class="wiki-title">Logan Olson</h1>
+        <div class="text-[13px] text-[#54595d] mb-4">From LoganPedia, the personal portfolio</div>
+
+        <!-- Right-Hand Wikipedia Infobox -->
+        <aside class="infobox" aria-label="Personal information infobox">
+            <div class="infobox-title">Logan Olson</div>
+
+            <!-- Headshot Image Slot -->
+            <!-- NOTE FOR GITHUB: Save your headshot image in the same folder as index.html
+                 and update src="image_4f11d8.png" to your exact filename (e.g., src="headshot.jpg"). -->
+            <div class="p-2 text-center bg-white border border-[#e2e4e6] mb-2">
+                <img
+                    src="image_4f11d8.png"
+                    alt="Logan Olson headshot"
+                    class="w-full h-auto max-w-[240px] mx-auto block border border-[#c8ccd1]"
+                    onerror="this.onerror=null; this.src='https://placehold.co/240x240/eaecf0/54595d?text=Logan+Olson';"
+                >
+                <div class="text-[11.5px] text-[#202122] mt-1.5 leading-snug">
+                    Logan Olson, Data Science student at BYU-Idaho
+                </div>
+            </div>
+
+            <table>
+                <tbody>
+                    <tr>
+                        <th scope="row">Full name</th>
+                        <td>Michael Logan Olson</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Known as</th>
+                        <td>Logan</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Education</th>
+                        <td>Brigham Young University–Idaho</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Degree</th>
+                        <td>B.S. in Data Science</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Expected graduation</th>
+                        <td>2028</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Primary skills</th>
+                        <td>Python, R, Power BI</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Contact</th>
+                        <td><a href="mailto:mloganolson@gmail.com">mloganolson@gmail.com</a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Links</th>
+                        <td>
+                            <ul class="list-none p-0 m-0 space-y-0.5">
+                                <li><a href="https://www.linkedin.com/in/mloganolson/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                                <!-- Placeholder: Replace '#' with your GitHub profile URL -->
+                                <li><a href="#" title="Add your GitHub profile URL">GitHub</a> <span class="text-[10.5px] text-[#54595d]">(placeholder)</span></li>
+                                <!-- Placeholder: Upload resume.pdf to GitHub and link it here -->
+                                <li><a href="#" title="Add link to your Resume PDF">Resume PDF</a> <span class="text-[10.5px] text-[#54595d]">(placeholder)</span></li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </aside>
+
+        <!-- Lead Paragraph (Placeholder for Logan to write) -->
+        <p class="mb-3">
+            <strong>Michael Logan Olson</strong> (known as <strong>Logan</strong>) is an undergraduate <a href="#education">Data Science</a> student at <a href="https://www.byui.edu/" target="_blank" rel="noopener noreferrer">Brigham Young University–Idaho</a>, expected to graduate in 2028.<sup class="reference" id="cite_ref-1"><a href="#cite_note-1">[1]</a></sup>
+        </p>
+
+        <div class="placeholder-box">
+            [Placeholder: Write a 2–3 sentence introduction about yourself, your interest in data science at BYU-Idaho, and the kinds of problems you enjoy solving.]
+        </div>
+
+        <!-- Shaded Table of Contents (TOC) with Toggle -->
+        <div class="toc" role="navigation" aria-labelledby="toc-heading">
+            <div class="toc-title" id="toc-heading">
+                <span>Contents</span>
+                <span class="font-normal text-[85%]">[<button type="button" id="toc-toggle" class="toc-toggle-btn" aria-expanded="true">hide</button>]</span>
+            </div>
+            <ul id="toc-list">
+                <li><a href="#overview"><span class="tocnumber">1</span> Overview</a></li>
+                <li><a href="#education"><span class="tocnumber">2</span> Education and coursework</a></li>
+                <li><a href="#skills"><span class="tocnumber">3</span> Technical skills</a></li>
+                <li>
+                    <a href="#projects"><span class="tocnumber">4</span> Projects</a>
+                    <ul>
+                        <li><a href="#project-python"><span class="tocnumber">4.1</span> Housing Price Predictor &amp; Market Explorer (Python)</a></li>
+                        <li><a href="#project-r"><span class="tocnumber">4.2</span> Rexburg Weather &amp; Climate Trends (R)</a></li>
+                        <li><a href="#project-powerbi"><span class="tocnumber">4.3</span> Interactive Superstore Sales &amp; Profit Dashboard (Power BI)</a></li>
+                    </ul>
+                </li>
+                <li><a href="#references"><span class="tocnumber">5</span> References</a></li>
+            </ul>
+        </div>
+
+        <!-- Section 1: Overview -->
+        <section id="overview" class="clearfix">
+            <h2 class="wiki-heading">
+                <span>Overview</span>
+                <span class="edit-bracket">[<a href="#overview" title="Edit this text in index.html">edit</a>]</span>
+            </h2>
+            <div class="placeholder-box">
+                [Placeholder: Write a short paragraph about your background, what drew you to data science, your career goals, or a few personal interests outside of school.]
+            </div>
+        </section>
+
+        <!-- Section 2: Education and coursework -->
+        <section id="education" class="clearfix">
+            <h2 class="wiki-heading">
+                <span>Education and coursework</span>
+                <span class="edit-bracket">[<a href="#education" title="Edit this text in index.html">edit</a>]</span>
+            </h2>
+            <p class="mb-2">
+                <strong>Brigham Young University–Idaho</strong> — Rexburg, Idaho<br>
+                Bachelor of Science in Data Science (Expected Graduation: 2028)
+            </p>
+            <p class="mb-1 text-[#54595d] text-[13px]">Relevant coursework <em>(placeholders — update with your actual classes)</em>:</p>
+            <ul class="list-disc pl-6 space-y-1">
+                <li>Data Wrangling &amp; Visualization</li>
+                <li>Applied Statistics</li>
+                <li>Machine Learning</li>
+                <li>Database Design &amp; Development</li>
+                <li><em>[Placeholder: Add additional BYU-Idaho course]</em></li>
+            </ul>
+        </section>
+
+        <!-- Section 3: Technical skills -->
+        <section id="skills" class="clearfix">
+            <h2 class="wiki-heading">
+                <span>Technical skills</span>
+                <span class="edit-bracket">[<a href="#skills" title="Edit this text in index.html">edit</a>]</span>
+            </h2>
+            <p class="mb-2">Core tools and languages focused on data analysis, statistical modeling, and visual storytelling:</p>
+            <table class="wikitable">
+                <thead>
+                    <tr>
+                        <th class="w-1/4">Tool / Language</th>
+                        <th>Key Libraries &amp; Capabilities</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Python</strong></td>
+                        <td>Pandas, Matplotlib / Seaborn, Scikit-learn</td>
+                    </tr>
+                    <tr>
+                        <td><strong>R</strong></td>
+                        <td>tidyverse, ggplot2, R Markdown / Quarto</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Power BI</strong></td>
+                        <td>Power Query, DAX, Interactive Visuals &amp; Dashboards</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Section 4: Projects -->
+        <section id="projects" class="clearfix">
+            <h2 class="wiki-heading">
+                <span>Projects</span>
+                <span class="edit-bracket">[<a href="#projects" title="Edit this text in index.html">edit</a>]</span>
+            </h2>
+            <p class="mb-2 text-[13px] text-[#54595d]">
+                The following entries are structured placeholders for planned portfolio projects in Python, R, and Power BI.
+            </p>
+
+            <!-- 4.1 Python Project -->
+            <article id="project-python" class="clearfix mb-6">
+                <h3 class="wiki-subheading">
+                    <span>4.1 Housing Price Predictor &amp; Market Explorer (Python)</span>
+                    <span class="edit-bracket">[<a href="#project-python" title="Edit this project in index.html">edit</a>]</span>
+                </h3>
+
+                <!-- Wikipedia Thumbnail Box -->
+                <div class="thumb">
+                    <div class="thumb-inner">
+                        <svg viewBox="0 0 260 150" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Python chart screenshot placeholder">
+                            <rect width="260" height="150" fill="#f8f9fa"/>
+                            <line x1="34" y1="120" x2="240" y2="120" stroke="#a2a9b1" stroke-width="1.5"/>
+                            <line x1="34" y1="20" x2="34" y2="120" stroke="#a2a9b1" stroke-width="1.5"/>
+                            <!-- Scatter plot dots -->
+                            <circle cx="58" cy="102" r="4" fill="#0645ad" opacity="0.7"/>
+                            <circle cx="78" cy="90" r="4" fill="#0645ad" opacity="0.7"/>
+                            <circle cx="102" cy="84" r="4" fill="#0645ad" opacity="0.7"/>
+                            <circle cx="122" cy="70" r="4" fill="#0645ad" opacity="0.7"/>
+                            <circle cx="145" cy="64" r="4" fill="#0645ad" opacity="0.7"/>
+                            <circle cx="168" cy="52" r="4" fill="#0645ad" opacity="0.7"/>
+                            <circle cx="196" cy="40" r="4" fill="#0645ad" opacity="0.7"/>
+                            <circle cx="220" cy="30" r="4" fill="#0645ad" opacity="0.7"/>
+                            <!-- Trend line -->
+                            <line x1="45" y1="108" x2="230" y2="28" stroke="#202122" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <text x="130" y="139" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#54595d">Chart/Dashboard Screenshot Placeholder</text>
+                        </svg>
+                    </div>
+                    <div class="thumb-caption">
+                        Placeholder visual for predicted vs. actual housing prices model.
+                    </div>
+                </div>
+
+                <div class="placeholder-box">
+                    [Placeholder: Describe how you cleaned the housing dataset, explored key price drivers, built a regression model in Python, and what your final accuracy/error metric was.]
+                </div>
+
+                <ul class="list-disc pl-6 text-[13px] space-y-1">
+                    <li><strong>Tools used:</strong> Python, Pandas, Matplotlib / Seaborn, Scikit-learn</li>
+                    <li><strong>Status:</strong> Planned / In Progress</li>
+                    <li><strong>Links:</strong> <a href="#cite_note-2">GitHub Repository (placeholder)</a> • <a href="#cite_note-2">Dataset Source</a><sup class="reference" id="cite_ref-2"><a href="#cite_note-2">[2]</a></sup></li>
+                </ul>
+            </article>
+
+            <!-- 4.2 R Project -->
+            <article id="project-r" class="clearfix mb-6">
+                <h3 class="wiki-subheading">
+                    <span>4.2 Rexburg Weather &amp; Climate Trends (R)</span>
+                    <span class="edit-bracket">[<a href="#project-r" title="Edit this project in index.html">edit</a>]</span>
+                </h3>
+
+                <!-- Wikipedia Thumbnail Box -->
+                <div class="thumb">
+                    <div class="thumb-inner">
+                        <svg viewBox="0 0 260 150" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="R climate chart screenshot placeholder">
+                            <rect width="260" height="150" fill="#f8f9fa"/>
+                            <line x1="34" y1="120" x2="240" y2="120" stroke="#a2a9b1" stroke-width="1.5"/>
+                            <line x1="34" y1="20" x2="34" y2="120" stroke="#a2a9b1" stroke-width="1.5"/>
+                            <!-- Line chart -->
+                            <polyline points="38,95 62,88 86,62 110,48 134,34 158,39 182,58 206,82 230,98" fill="none" stroke="#0645ad" stroke-width="2"/>
+                            <polyline points="38,108 62,102 86,84 110,72 134,62 158,66 182,80 206,96 230,110" fill="none" stroke="#72777d" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <text x="130" y="139" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#54595d">Chart/Dashboard Screenshot Placeholder</text>
+                        </svg>
+                    </div>
+                    <div class="thumb-caption">
+                        Placeholder visual for Rexburg seasonal temperature and snowfall trends.
+                    </div>
+                </div>
+
+                <div class="placeholder-box">
+                    [Placeholder: Summarize the NOAA Idaho weather data you analyzed, any interesting seasonal or snowfall trends discovered in Rexburg, and link your R Markdown/Quarto report.]
+                </div>
+
+                <ul class="list-disc pl-6 text-[13px] space-y-1">
+                    <li><strong>Tools used:</strong> R, tidyverse, ggplot2, R Markdown / Quarto</li>
+                    <li><strong>Status:</strong> Planned / In Progress</li>
+                    <li><strong>Links:</strong> <a href="#cite_note-3">GitHub Repository (placeholder)</a> • <a href="#cite_note-3">Dataset Source</a><sup class="reference" id="cite_ref-3"><a href="#cite_note-3">[3]</a></sup></li>
+                </ul>
+            </article>
+
+            <!-- 4.3 Power BI Project -->
+            <article id="project-powerbi" class="clearfix mb-4">
+                <h3 class="wiki-subheading">
+                    <span>4.3 Interactive Superstore Sales &amp; Profit Dashboard (Power BI)</span>
+                    <span class="edit-bracket">[<a href="#project-powerbi" title="Edit this project in index.html">edit</a>]</span>
+                </h3>
+
+                <!-- Wikipedia Thumbnail Box -->
+                <div class="thumb">
+                    <div class="thumb-inner">
+                        <svg viewBox="0 0 260 150" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Power BI dashboard screenshot placeholder">
+                            <rect width="260" height="150" fill="#f8f9fa"/>
+                            <!-- Mini KPI cards -->
+                            <rect x="16" y="16" width="68" height="28" rx="2" fill="#ffffff" stroke="#c8ccd1"/>
+                            <rect x="96" y="16" width="68" height="28" rx="2" fill="#ffffff" stroke="#c8ccd1"/>
+                            <rect x="176" y="16" width="68" height="28" rx="2" fill="#ffffff" stroke="#c8ccd1"/>
+                            <rect x="24" y="25" width="32" height="5" fill="#0645ad" opacity="0.8"/>
+                            <rect x="104" y="25" width="40" height="5" fill="#54595d" opacity="0.7"/>
+                            <rect x="184" y="25" width="28" height="5" fill="#0645ad" opacity="0.8"/>
+                            <!-- Bar chart panel -->
+                            <rect x="16" y="54" width="228" height="68" rx="2" fill="#ffffff" stroke="#c8ccd1"/>
+                            <rect x="34" y="90" width="22" height="24" fill="#0645ad" opacity="0.8"/>
+                            <rect x="70" y="72" width="22" height="42" fill="#0645ad" opacity="0.65"/>
+                            <rect x="106" y="64" width="22" height="50" fill="#0645ad" opacity="0.9"/>
+                            <rect x="142" y="80" width="22" height="34" fill="#72777d" opacity="0.65"/>
+                            <rect x="178" y="68" width="22" height="46" fill="#0645ad" opacity="0.75"/>
+                            <text x="130" y="139" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#54595d">Chart/Dashboard Screenshot Placeholder</text>
+                        </svg>
+                    </div>
+                    <div class="thumb-caption">
+                        Placeholder visual for the interactive 1-page Power BI executive dashboard.
+                    </div>
+                </div>
+
+                <div class="placeholder-box">
+                    [Placeholder: Explain the business questions your dashboard answers (revenue, profit margins by region, top categories), DAX measures you wrote, and how users can interact with the filters.]
+                </div>
+
+                <ul class="list-disc pl-6 text-[13px] space-y-1">
+                    <li><strong>Tools used:</strong> Power BI, Power Query, DAX</li>
+                    <li><strong>Status:</strong> Planned / In Progress</li>
+                    <li><strong>Links:</strong> <a href="#cite_note-4">GitHub Repository (placeholder)</a> • <a href="#cite_note-4">Dataset Source</a><sup class="reference" id="cite_ref-4"><a href="#cite_note-4">[4]</a></sup></li>
+                </ul>
+            </article>
+        </section>
+
+        <!-- Section 5: References -->
+        <section id="references" class="clearfix">
+            <h2 class="wiki-heading">
+                <span>References</span>
+                <span class="edit-bracket">[<a href="#references" title="Edit references in index.html">edit</a>]</span>
+            </h2>
+            <ol class="references list-decimal pl-6 text-[13px] space-y-1.5">
+                <li id="cite_note-1">
+                    <a href="#cite_ref-1" aria-label="Jump up">^</a>
+                    <span>Brigham Young University–Idaho — <a href="https://www.byui.edu/" target="_blank" rel="noopener noreferrer">Official University Website</a>.</span>
+                </li>
+                <li id="cite_note-2">
+                    <a href="#cite_ref-2" aria-label="Jump up">^</a>
+                    <span>Python Project — <em>Housing Price Predictor &amp; Market Explorer</em>. Dataset: <a href="https://www.kaggle.com/" target="_blank" rel="noopener noreferrer">Ames Housing / Kaggle (placeholder link)</a>. Repository: <a href="#" title="Add GitHub repo URL">GitHub (placeholder)</a>.</span>
+                </li>
+                <li id="cite_note-3">
+                    <a href="#cite_ref-3" aria-label="Jump up">^</a>
+                    <span>R Project — <em>Rexburg Weather &amp; Climate Trends</em>. Dataset: <a href="https://www.ncei.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA National Centers for Environmental Information (placeholder link)</a>. Repository: <a href="#" title="Add GitHub repo URL">GitHub (placeholder)</a>.</span>
+                </li>
+                <li id="cite_note-4">
+                    <a href="#cite_ref-4" aria-label="Jump up">^</a>
+                    <span>Power BI Project — <em>Interactive Superstore Sales &amp; Profit Dashboard</em>. Dataset: <a href="https://www.kaggle.com/" target="_blank" rel="noopener noreferrer">Sample Superstore Dataset on Kaggle (placeholder link)</a>. Repository: <a href="#" title="Add GitHub repo URL">GitHub (placeholder)</a>.</span>
+                </li>
+            </ol>
+        </section>
+
+    </main>
+
+    <!-- Classic Wikipedia-Style Footer -->
+    <footer class="border-t border-[#a2a9b1] bg-[#f8f9fa] mt-10 py-5 px-4 sm:px-6">
+        <div class="max-w-[1060px] mx-auto text-[12px] text-[#54595d] space-y-1.5">
+            <p>This page is hosted on GitHub Pages.</p>
+            <p>
+                LoganPedia — Personal portfolio of Michael Logan Olson •
+                <a href="https://www.linkedin.com/in/mloganolson/" target="_blank" rel="noopener noreferrer">LinkedIn</a> •
+                <a href="mailto:mloganolson@gmail.com">mloganolson@gmail.com</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Minimal JavaScript for Table of Contents [hide/show] toggle -->
+    <script>
+        (function () {
+            const toggleBtn = document.getElementById('toc-toggle');
+            const tocList = document.getElementById('toc-list');
+
+            if (toggleBtn && tocList) {
+                toggleBtn.addEventListener('click', function () {
+                    const isHidden = tocList.style.display === 'none';
+                    tocList.style.display = isHidden ? 'block' : 'none';
+                    toggleBtn.textContent = isHidden ? 'hide' : 'show';
+                    toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
